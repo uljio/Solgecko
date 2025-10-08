@@ -1,7 +1,8 @@
+
 import React from 'react';
-import { ArbitrageOpportunity } from '../types';
-import Spinner from './Spinner';
-import { DownloadIcon } from './icons/DownloadIcon';
+import { ArbitrageOpportunity } from '../types.ts';
+import Spinner from './Spinner.tsx';
+import { DownloadIcon } from './icons/DownloadIcon.tsx';
 
 interface ArbitrageTableProps {
   opportunities: ArbitrageOpportunity[];
@@ -34,6 +35,9 @@ const TableRow: React.FC<{ opportunity: ArbitrageOpportunity }> = ({ opportunity
       <td className={`p-4 font-bold font-mono ${profitColor} whitespace-nowrap`}>
         {opportunity.profitPercentage.toFixed(2)}%
       </td>
+       <td className={`p-4 font-bold font-mono ${profitColor} whitespace-nowrap`}>
+        ${opportunity.profitUsd.toFixed(2)}
+      </td>
       <td className="p-4 font-mono text-gray-400 whitespace-nowrap">
         ${opportunity.opportunityVolumeUsd.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
       </td>
@@ -55,7 +59,7 @@ const TableRow: React.FC<{ opportunity: ArbitrageOpportunity }> = ({ opportunity
 const ArbitrageTable: React.FC<ArbitrageTableProps> = ({ opportunities, isLoading, isPolling, error }) => {
     
     const exportToTxt = () => {
-        const headers = ['Asset', 'Buy DEX', 'Sell DEX', 'Buy Price', 'Sell Price', 'Profit (%)', 'Opportunity Volume (USD)', 'Discovered At (ISO)'];
+        const headers = ['Asset', 'Buy DEX', 'Sell DEX', 'Buy Price', 'Sell Price', 'Profit (%)', 'Profit (USD)', 'Opportunity Volume (USD)', 'Discovered At (ISO)'];
         const rows = opportunities.map(op => [
             op.tokenSymbol,
             op.buyDex,
@@ -63,6 +67,7 @@ const ArbitrageTable: React.FC<ArbitrageTableProps> = ({ opportunities, isLoadin
             op.buyPrice,
             op.sellPrice,
             op.profitPercentage.toFixed(4),
+            op.profitUsd.toFixed(2),
             op.opportunityVolumeUsd,
             op.discoveredAt.toISOString()
         ]);
@@ -112,7 +117,8 @@ const ArbitrageTable: React.FC<ArbitrageTableProps> = ({ opportunities, isLoadin
                             <th scope="col" className="p-4">Sell To (DEX)</th>
                             <th scope="col" className="p-4">Buy Price</th>
                             <th scope="col" className="p-4">Sell Price</th>
-                            <th scope="col" className="p-4">Profit</th>
+                            <th scope="col" className="p-4">Profit %</th>
+                            <th scope="col" className="p-4">Profit (USD)</th>
                             <th scope="col" className="p-4">Opp. Volume (USD)</th>
                             <th scope="col" className="p-4">Discovered At</th>
                             <th scope="col" className="p-4 text-center">Action</th>

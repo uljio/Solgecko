@@ -1,54 +1,77 @@
+
 import React, { useState } from 'react';
-import { ArbitrageOpportunity } from './types';
-import { useArbitrageFinder } from './hooks/useArbitrageFinder';
-import Header from './components/Header';
-import Controls from './components/Controls';
-import ArbitrageTable from './components/ArbitrageTable';
-import RawDataViewer from './components/RawDataViewer';
+import Header from './components/Header.tsx';
+import Controls from './components/Controls.tsx';
+import ArbitrageTable from './components/ArbitrageTable.tsx';
+import RawDataViewer from './components/RawDataViewer.tsx';
+import { useArbitrageFinder } from './hooks/useArbitrageFinder.ts';
+import { ChevronDownIcon } from './components/icons/ChevronDownIcon.tsx';
+import { ChevronUpIcon } from './components/icons/ChevronUpIcon.tsx';
+import InstallationGuide from './components/InstallationGuide.tsx';
+
+export interface FinderOptions {
+  minProfitPercentage: number;
+  maxProfitPercentage: number;
+  minVolumeUsd: number;
+  refreshInterval: number;
+  excludeSol: boolean;
+}
 
 const App: React.FC = () => {
-  const [minProfit, setMinProfit] = useState<number>(1);
-  const [minVolume, setMinVolume] = useState<number>(1000);
-  const [refreshInterval, setRefreshInterval] = useState<number>(5);
-  const [showRawData, setShowRawData] = useState<boolean>(false);
+  const [options, setOptions] = useState<FinderOptions>({
+    minProfitPercentage: 1,
+    maxProfitPercentage: 1500,
+    minVolumeUsd: 10,
+    refreshInterval: 65,
+    excludeSol: false,
+  });
 
   const {
     opportunities,
-    isPolling,
+    apiData,
     isLoading,
+    isPolling,
     error,
-    startPolling,
-    stopPolling,
-    rawApiData,
-  } = useArbitrageFinder(minProfit, minVolume, refreshInterval);
+    startFinding,
+    stopFinding,
+  } = useArbitrageFinder();
+
+  const [showRawData, setShowRawData] = useState(false);
+  
+  const handleStart = () => {
+    startFinding(options);
+  }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100 font-sans">
-      <div className="container mx-auto p-4 md:p-8">
+    <div className="bg-gray-900 text-white min-h-screen font-sans">
+      <main className="container mx-auto px-4 py-8 md:py-12">
         <Header />
-        <main className="mt-8">
-          <Controls
-            isPolling={isPolling}
-            onStart={startPolling}
-            onStop={stopPolling}
-            minProfit={minProfit}
-            setMinProfit={setMinProfit}
-            minVolume={minVolume}
-            setMinVolume={setMinVolume}
-            refreshInterval={refreshInterval}
-            setRefreshInterval={setRefreshInterval}
-            showRawData={showRawData}
-            setShowRawData={setShowRawData}
-          />
-          <ArbitrageTable
-            opportunities={opportunities}
-            isLoading={isLoading && opportunities.length === 0}
-            isPolling={isPolling}
-            error={error}
-          />
-          {showRawData && rawApiData && <RawDataViewer data={rawApiData} />}
-        </main>
-      </div>
+        <Controls 
+          isPolling={isPolling} 
+          onStart={handleStart} 
+          onStop={stopFinding}
+          options={options}
+          setOptions={setOptions}
+        />
+        <InstallationGuide />
+        <ArbitrageTable opportunities={opportunities} isLoading={isLoading} isPolling={isPolling} error={error} />
+        
+        <div className="mt-8 text-center">
+          <button 
+            onClick={() => setShowRawData(!showRawData)}
+            className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition"
+          >
+            {showRawData ? 'Hide Raw API Data' : 'Show Raw API Data'}
+            {showRawData ? <ChevronUpIcon /> : <ChevronDownIcon />}
+          </button>
+        </div>
+        
+        {showRawData && apiData.data.length > 0 && <RawDataViewer data={apiData} />}
+
+      </main>
+      <footer className="text-center py-6 text-gray-500 text-sm">
+        <p>Data provided by GeckoTerminal. Not financial advice. Use at your own risk.</p>
+      </footer>
     </div>
   );
 };

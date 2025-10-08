@@ -1,5 +1,5 @@
 {
-  "name": "Solana Arbitrage Finder",
+  "name": "Solana Arbitrage Finder1",
   "description": "A sophisticated tool to detect real-time arbitrage opportunities across different Decentralized Exchanges (DEXs) on the Solana network by polling the GeckoTerminal API.",
   "requestFramePermissions": []
 }

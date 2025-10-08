@@ -25,41 +25,44 @@ const fetchFromApi = async (path: string): Promise<GeckoTerminalPoolResponse> =>
 
 
 /**
- * Fetches pools from multiple sources to get a wide and relevant dataset.
+ * Fetches pools from multiple sources sequentially to get a wide and relevant dataset,
+ * avoiding API rate limits.
  */
 export const fetchComprehensivePools = async (): Promise<GeckoTerminalPoolResponse> => {
   try {
+    const commonParams = 'include=dex,base_token,quote_token';
     const paths = [
-      `/networks/solana/trending_pools?include=dex,base_token,quote_token&page_size=20`,
-      `/networks/solana/new_pools?include=dex,base_token,quote_token&page_size=20`,
-      `/networks/solana/pools?include=dex,base_token,quote_token&page=1&page_size=${DEFAULT_PAGE_SIZE}`,
-      `/networks/solana/pools?include=dex,base_token,quote_token&page=2&page_size=${DEFAULT_PAGE_SIZE}`,
+      `/networks/solana/trending_pools?${commonParams}&page_size=20`,
+      `/networks/solana/new_pools?${commonParams}&page_size=20`,
+      `/networks/solana/pools?${commonParams}&page=1&page_size=${DEFAULT_PAGE_SIZE}`,
+      `/networks/solana/pools?${commonParams}&page=2&page_size=${DEFAULT_PAGE_SIZE}`,
     ];
-
-    const responses = await Promise.all(paths.map(fetchFromApi));
 
     const combinedData: Pool[] = [];
     const combinedIncluded = [];
     const seenPools = new Set<string>();
     const seenIncluded = new Set<string>();
 
-    for (const res of responses) {
-      if (res.data) {
-        for (const pool of res.data) {
-          if (!seenPools.has(pool.id)) {
-            combinedData.push(pool);
-            seenPools.add(pool.id);
-          }
+    // Fetch sequentially to avoid rate limiting
+    for (const path of paths) {
+        const res = await fetchFromApi(path);
+        
+        if (res.data) {
+            for (const pool of res.data) {
+                if (!seenPools.has(pool.id)) {
+                    combinedData.push(pool);
+                    seenPools.add(pool.id);
+                }
+            }
         }
-      }
-      if (res.included) {
-         for (const item of res.included) {
-          if (!seenIncluded.has(item.id)) {
-            combinedIncluded.push(item);
-            seenIncluded.add(item.id);
-          }
+        if (res.included) {
+            for (const item of res.included) {
+                if (!seenIncluded.has(item.id)) {
+                    combinedIncluded.push(item);
+                    seenIncluded.add(item.id);
+                }
+            }
         }
-      }
     }
     
     return { data: combinedData, included: combinedIncluded };

@@ -1,6 +1,7 @@
+
 import React, { useMemo } from 'react';
-import { GeckoTerminalPoolResponse, Pool } from '../types';
-import { getTokenPairIdentifier } from '../utils/pools';
+import { GeckoTerminalPoolResponse, Pool } from '../types.ts';
+import { getTokenPairIdentifier } from '../utils/pools.ts';
 
 interface RawDataViewerProps {
     data: GeckoTerminalPoolResponse;

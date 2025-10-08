@@ -1,4 +1,5 @@
-import { Pool } from '../types';
+
+import { Pool } from '../types.ts';
 
 /**
  * Creates a consistent, sorted identifier for a token pair from a pool.
