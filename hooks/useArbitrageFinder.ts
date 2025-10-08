@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-// FIX: Corrected import path casing to ensure consistency across the project.
-import { fetchComprehensivePools } from '../services/geckoterminalService.ts';
+// FIX: Corrected import path casing for 'geckoTerminalService.ts' to resolve module resolution error.
+import { fetchComprehensivePools } from '../services/geckoTerminalService.ts';
 import { ArbitrageOpportunity, GeckoTerminalPoolResponse, Pool, IncludedItem } from '../types.ts';
 import { getTokenPairIdentifier } from '../utils/pools.ts';
 import { FinderOptions } from '../App.tsx';
