@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-// FIX: Corrected import path casing to resolve module resolution error due to inconsistent casing.
+// FIX: Corrected casing for the import path to 'geckoterminalService.ts' to resolve module ambiguity.
 import { fetchComprehensivePools } from '../services/geckoterminalService.ts';
 import { ArbitrageOpportunity, GeckoTerminalPoolResponse, Pool, IncludedItem } from '../types.ts';
 import { getTokenPairIdentifier } from '../utils/pools.ts';
